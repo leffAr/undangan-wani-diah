@@ -7,10 +7,8 @@ directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*", "/media/*", "/healthz"]
 
-# PENTING: Isi database_id D1 ("wedding-db") di bawah ini lalu push ke GitHub.
-# Jika baris [[d1_databases]] di-comment, setiap `npx wrangler deploy` otomatis
-# akan menghapus binding DB yang sebelumnya ditambahkan lewat Cloudflare Dashboard.
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "wedding-db"
-# database_id = "..."
+# Binding D1 permanen ("wedding-db") agar tidak terhapus setiap deploy otomatis.
+[[d1_databases]]
+binding = "DB"
+database_name = "wedding-db"
+database_id = "ce98387c-2767-40dc-bfd9-90a5304a9da0"
