@@ -7,10 +7,9 @@ directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*", "/media/*", "/healthz"]
 
-# Setelah membuat D1 database ("wedding-db") di Cloudflare Dashboard,
-# hubungkan database tersebut lewat menu:
-# Workers & Pages -> undangan-wani-diah -> Settings -> Bindings -> Add -> D1 database (Variable name: DB)
-# Atau isi database_id di bawah jika deploy manual lewat CLI:
+# PENTING: Isi database_id D1 ("wedding-db") di bawah ini lalu push ke GitHub.
+# Jika baris [[d1_databases]] di-comment, setiap `npx wrangler deploy` otomatis
+# akan menghapus binding DB yang sebelumnya ditambahkan lewat Cloudflare Dashboard.
 # [[d1_databases]]
 # binding = "DB"
 # database_name = "wedding-db"

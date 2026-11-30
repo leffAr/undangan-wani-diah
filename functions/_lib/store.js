@@ -137,7 +137,7 @@ export async function getConfig(db) {
 }
 
 export async function getPublicConfig(db) {
-  const cfg = await getConfig(db);
+  const cfg = db ? await getConfig(db) : structuredClone(DEFAULT_CONFIG);
   const meta = Object.assign({}, cfg.meta || {});
   delete meta.adminPasscode;
   cfg.meta = meta;

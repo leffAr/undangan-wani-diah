@@ -3,7 +3,11 @@ import { getConfig, getPublicConfig, isAdminAuthorized, jsonResponse, saveConfig
 export async function onRequestGet({ env }) {
   try {
     const cfg = await getPublicConfig(env.DB);
-    return jsonResponse(cfg, 200);
+    const res = jsonResponse(cfg, 200);
+    if (!env.DB) {
+      res.headers.set("X-Config-Source", "default-fallback");
+    }
+    return res;
   } catch (err) {
     return jsonResponse({ error: err.message || "Gagal memuat konfigurasi." }, 500);
   }
