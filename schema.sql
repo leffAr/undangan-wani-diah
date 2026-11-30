@@ -43,3 +43,9 @@ CREATE TABLE IF NOT EXISTS media_chunks (
   data_b64 TEXT NOT NULL,
   PRIMARY KEY (media_name, chunk_index)
 );
+
+CREATE TABLE IF NOT EXISTS app_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+

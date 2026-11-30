@@ -136,26 +136,41 @@ def ensure_db() -> None:
             conn.execute(
                 "ALTER TABLE wishes ADD COLUMN attendance TEXT NOT NULL DEFAULT 'Hadir'"
             )
-        count = conn.execute("SELECT COUNT(*) FROM wishes").fetchone()[0]
-        if count == 0:
-            now = datetime.now(timezone.utc).isoformat()
-            seed_wishes = [
-                (
-                    "Keluarga Besar [Contoh Ucapan]",
-                    "Hadir",
-                    "Selamat menempuh hidup baru. Semoga cinta kalian senantiasa bertumbuh dalam ketenangan, keberkahan, dan kebahagiaan selamanya.",
-                    now,
-                ),
-                (
-                    "Sahabat Terdekat [Contoh Ucapan]",
-                    "Hadir",
-                    "Bahagia sekali melihat kalian melangkah ke pelaminan. Semoga menjadi keluarga yang harmonis dan selalu saling menguatkan.",
-                    now,
-                ),
-            ]
-            conn.executemany(
-                "INSERT INTO wishes (sender_name, attendance, message, created_at) VALUES (?, ?, ?, ?)",
-                seed_wishes,
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS app_meta (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            )
+            """
+        )
+        seeded = conn.execute(
+            "SELECT value FROM app_meta WHERE key = 'wishes_seeded'"
+        ).fetchone()
+        if not seeded:
+            count = conn.execute("SELECT COUNT(*) FROM wishes").fetchone()[0]
+            if count == 0:
+                now = datetime.now(timezone.utc).isoformat()
+                seed_wishes = [
+                    (
+                        "Keluarga Besar [Contoh Ucapan]",
+                        "Hadir",
+                        "Selamat menempuh hidup baru. Semoga cinta kalian senantiasa bertumbuh dalam ketenangan, keberkahan, dan kebahagiaan selamanya.",
+                        now,
+                    ),
+                    (
+                        "Sahabat Terdekat [Contoh Ucapan]",
+                        "Hadir",
+                        "Bahagia sekali melihat kalian melangkah ke pelaminan. Semoga menjadi keluarga yang harmonis dan selalu saling menguatkan.",
+                        now,
+                    ),
+                ]
+                conn.executemany(
+                    "INSERT INTO wishes (sender_name, attendance, message, created_at) VALUES (?, ?, ?, ?)",
+                    seed_wishes,
+                )
+            conn.execute(
+                "INSERT OR IGNORE INTO app_meta (key, value) VALUES ('wishes_seeded', '1')"
             )
         conn.commit()
 

@@ -67,6 +67,12 @@ export async function ensureSchema(db) {
         PRIMARY KEY (media_name, chunk_index)
       )`
     ),
+    db.prepare(
+      `CREATE TABLE IF NOT EXISTS app_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )`
+    ),
   ]);
 
   const now = new Date().toISOString();
@@ -78,26 +84,34 @@ export async function ensureSchema(db) {
       .run();
   }
 
-  const wishCountRow = await db.prepare("SELECT COUNT(*) AS cnt FROM wishes").first();
-  if (!wishCountRow || Number(wishCountRow.cnt) === 0) {
-    await db.batch([
-      db
-        .prepare("INSERT INTO wishes (sender_name, attendance, message, created_at) VALUES (?, ?, ?, ?)")
-        .bind(
-          "Keluarga Besar [Contoh Ucapan]",
-          "Hadir",
-          "Selamat menempuh hidup baru. Semoga cinta kalian senantiasa bertumbuh dalam ketenangan, keberkahan, dan kebahagiaan selamanya.",
-          now
-        ),
-      db
-        .prepare("INSERT INTO wishes (sender_name, attendance, message, created_at) VALUES (?, ?, ?, ?)")
-        .bind(
-          "Sahabat Terdekat [Contoh Ucapan]",
-          "Hadir",
-          "Bahagia sekali melihat kalian melangkah ke pelaminan. Semoga menjadi keluarga yang harmonis dan selalu saling menguatkan.",
-          now
-        ),
-    ]);
+  const seedMeta = await db.prepare("SELECT value FROM app_meta WHERE key = 'wishes_seeded'").first();
+  if (!seedMeta) {
+    if (!cfgRow) {
+      const wishCountRow = await db.prepare("SELECT COUNT(*) AS cnt FROM wishes").first();
+      if (!wishCountRow || Number(wishCountRow.cnt) === 0) {
+        await db.batch([
+          db
+            .prepare("INSERT INTO wishes (sender_name, attendance, message, created_at) VALUES (?, ?, ?, ?)")
+            .bind(
+              "Keluarga Besar [Contoh Ucapan]",
+              "Hadir",
+              "Selamat menempuh hidup baru. Semoga cinta kalian senantiasa bertumbuh dalam ketenangan, keberkahan, dan kebahagiaan selamanya.",
+              now
+            ),
+          db
+            .prepare("INSERT INTO wishes (sender_name, attendance, message, created_at) VALUES (?, ?, ?, ?)")
+            .bind(
+              "Sahabat Terdekat [Contoh Ucapan]",
+              "Hadir",
+              "Bahagia sekali melihat kalian melangkah ke pelaminan. Semoga menjadi keluarga yang harmonis dan selalu saling menguatkan.",
+              now
+            ),
+        ]);
+      }
+    }
+    await db
+      .prepare("INSERT OR IGNORE INTO app_meta (key, value) VALUES ('wishes_seeded', '1')")
+      .run();
   }
 
   schemaReady = true;
